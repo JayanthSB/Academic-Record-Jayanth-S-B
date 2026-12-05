@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jayanth S B | Academic Record</title>
+<meta name="description" content="Jayanth S B, MBBS: an interactive record of every marksheet from UKG (2005) to INI-CET (2026).">
+<meta name="author" content="Jayanth S B">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Jayanth S B | Academic Record">
+<meta property="og:description" content="Jayanth S B, MBBS: an interactive record of every marksheet from UKG (2005) to INI-CET (2026).">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c4303a'/%3E%3Cpath d='M3 17h7l3-8 4 14 3-6h9' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light}html{scroll-behavior:smooth}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ECG-paper record. Hero, then a trace chart of scores across 21 years, then a filterable timeline with expandable marksheets. */
+:root{
+  --paper:#fbf7f5; --surface:#ffffff; --grid:#f1d5d1; --grid-strong:#e6b3ad;
+  --ink:#1f2333; --muted:#6b6470; --line:#e7dcd9;
+  --trace:#c4303a; --trace-soft:#f6dcdc;
+  --school:#2f6f8f; --mbbs:#c4303a; --exam:#7a5a12;
+  --good:#2e7d4f; --bad:#b3261e;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#14161d; --surface:#1c1f29; --grid:#2a2228; --grid-strong:#3d2c32;
+  --ink:#ece7e4; --muted:#a59da3; --line:#2f2a33;
+  --trace:#ff6b6f; --trace-soft:#3a2328;
+  --school:#7ab8d6; --mbbs:#ff7b7f; --exam:#e0b85c;
+  --good:#6fcf97; --bad:#ff8a80; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#14161d; --surface:#1c1f29; --grid:#2a2228; --grid-strong:#3d2c32;
+  --ink:#ece7e4; --muted:#a59da3; --line:#2f2a33;
+  --trace:#ff6b6f; --trace-soft:#3a2328;
+  --school:#7ab8d6; --mbbs:#ff7b7f; --exam:#e0b85c;
+  --good:#6fcf97; --bad:#ff8a80; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ecg{background-color:var(--paper);
+  background-image:
+   linear-gradient(var(--grid-strong) 1px,transparent 1px),
+   linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px),
+   linear-gradient(var(--grid) 1px,transparent 1px),
+   linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px,40px 40px,8px 8px,8px 8px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+/* hero */
+.hero{padding-block:56px 40px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;line-height:.95;letter-spacing:-.02em}
+.hero h1 span{color:var(--trace)}
+.hero p.lede{max-width:52ch;margin:18px 0 0;color:var(--muted);font-size:1.08rem}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.vital{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.vital b{font-family:var(--display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.vital b small{font-size:.9rem;color:var(--muted);font-weight:500}
+
+/* chart */
+.chart-sec{padding-block:40px 24px}
+.sec-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.sec-head h2{font-size:1.6rem;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px}
+.seg button{all:unset;cursor:pointer;font-family:var(--mono);font-size:.78rem;padding:6px 12px;border-radius:999px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible,.chip:focus-visible,.entry-head:focus-visible,.tabs button:focus-visible{outline:2px solid var(--trace);outline-offset:2px}
+.chart-box{border:1px solid var(--grid-strong);border-radius:6px;overflow-x:auto;position:relative}
+.chart-box svg{display:block;width:100%;min-width:640px;height:auto}
+.chart-note{margin:10px 0 0;color:var(--muted);font-size:.88rem}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:.8rem;padding:6px 9px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-120%);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+
+/* timeline */
+.tl-sec{padding-block:24px 72px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.88rem}
+.chip i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip .n{font-family:var(--mono);color:var(--muted);font-size:.78rem}
+.timeline{list-style:none;margin:28px 0 0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:96px;top:0;bottom:0;width:2px;background:var(--grid-strong)}
+.entry{display:grid;grid-template-columns:80px 32px minmax(0,1fr);gap:0 0;padding-block:10px;scroll-margin-top:24px}
+.entry .when{text-align:right;padding-top:14px;font-family:var(--mono);font-size:.82rem;color:var(--muted);line-height:1.3}
+.entry .when b{display:block;font-family:var(--display);font-size:1.25rem;color:var(--ink);font-weight:700}
+.dot{position:relative}
+.dot::after{content:"";position:absolute;left:10px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--c)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0;transition:border-color .15s}
+.entry.open .card{border-color:var(--c)}
+.entry-head{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;width:100%;padding:14px 18px}
+.entry-head h3{font-size:1.15rem;font-weight:700}
+.entry-head .org{color:var(--muted);font-size:.9rem;grid-column:1}
+.entry-head .tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.score{grid-column:2;grid-row:1/span 3;text-align:right}
+.score b{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.score span{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.score b.fail{color:var(--bad)}
+.chev{display:inline-block;transition:transform .2s;margin-left:6px;color:var(--muted)}
+.entry.open .chev{transform:rotate(90deg)}
+.detail{border-top:1px dashed var(--line);padding:16px 18px 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{all:unset;cursor:pointer;font-family:var(--mono);font-size:.76rem;padding:5px 10px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:var(--surface)}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 5.5rem;gap:12px;align-items:center;font-size:.92rem}
+.row .nm{overflow-wrap:anywhere}
+.bar{height:10px;background:var(--trace-soft);border-radius:2px;position:relative;overflow:visible}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:2px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.bar .hi{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.row .v{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.85rem}
+.row .v small{color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:.88rem}
+.meta div{display:flex;flex-direction:column}
+.meta b{font-family:var(--mono);font-weight:500}
+.note{margin:14px 0 0;font-size:.88rem;color:var(--muted);max-width:68ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.tile b{display:block;font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.legend-hi{display:inline-block;width:2px;height:10px;background:var(--ink);vertical-align:middle;margin:0 4px}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:.85rem}
+@media (max-width:720px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .timeline::before{left:15px}
+  .entry{grid-template-columns:32px minmax(0,1fr)}
+  .entry .when{grid-column:2;text-align:left;padding:0 0 6px;display:flex;gap:8px;align-items:baseline}
+  .entry .when b{display:inline;font-size:1rem}
+  .entry .dot{grid-row:1/span 2;grid-column:1}
+  .dot::after{left:6px;top:4px}
+  .entry .card{grid-column:2}
+  .row{grid-template-columns:minmax(0,1fr) 5rem}
+  .row .bar{grid-column:1/-1;grid-row:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero ecg">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="label">Academic record · 2005 – 2026</div>
+      <h1>Jayanth <span>S B</span></h1>
+      <p class="lede">MBBS graduate, Trichy SRM Medical College. Every marksheet from UKG to INI-CET, in order. Pick a point on the trace or open any entry to see the subject-wise marks.</p>
+    </div>
+    <div class="vitals">
+      <div class="vital"><span class="label">Class VIII</span><b>499<small> / 500</small></b></div>
+      <div class="vital"><span class="label">SSLC · 2016</span><b>487<small> / 500</small></b></div>
+      <div class="vital"><span class="label">HSC · 2018</span><b>1149<small> / 1200</small></b></div>
+      <div class="vital"><span class="label">NEET UG · 2018</span><b>91.2<small> %ile</small></b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="chart-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="label">The trace</div><h2>Scores over time</h2></div>
+        <div class="seg" role="group" aria-label="Chart measure">
+          <button id="m-marks" aria-pressed="true" data-mode="marks">Marks %</button>
+          <button id="m-pct" aria-pressed="false" data-mode="pct">Entrance percentile</button>
+        </div>
+      </div>
+      <div class="chart-box ecg" id="chartBox"><svg id="chart" viewBox="0 0 1000 360" role="img" aria-label="Scores over time"></svg><div class="tip" id="tip"></div></div>
+      <p class="chart-note" id="chartNote"></p>
+    </div>
+  </section>
+
+  <section class="tl-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="label">The record</div><h2>Marksheet timeline</h2></div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Marks transcribed from the original marksheets and scorecards. Class VIII marks are as reported by Jayanth; the scanned sheet is not included. Roll numbers, register numbers and contact details are left out on purpose.</div></footer>
+
+<script>
+const CATS={school:{name:"School",c:"var(--school)"},mbbs:{name:"MBBS",c:"var(--mbbs)"},exam:{name:"Entrance & licensing",c:"var(--exam)"}};
+const S=(n,s,m,hi)=>({n,s,m,hi});
+const E=[
+ {id:"ukg",cat:"school",yr:"2005–06",sub:"UKG",title:"Upper Kindergarten",org:"Report book · Dec 2005 & Mar 2006",big:"94.6%",bigl:"best term",
+  terms:[
+   {t:"2nd term · Dec 2005",rows:[S("English",41,60,59),S("Hindi",48,60,57),S("Mathematics",50,60,59)],meta:[["Total","139 / 180"],["Percent","77.2%"],["EVS","A+"],["Drawing","B+"],["Gen. knowledge","B"],["Grade","B+"]],note:"Teacher's note: “Good, but requires hardwork in Eng & Hindi.”"},
+   {t:"3rd term · Mar 2006",rows:[S("English",70,80,80),S("Hindi",78,80,80),S("Mathematics",79,80,79)],meta:[["Total","227 / 240"],["Percent","94.58%"],["EVS","A"],["Drawing","B+"],["Gen. knowledge","A"],["Grade","A+"]],note:"Top of the class in Mathematics: 79 / 80, the highest score in UKG. All five personality traits graded A."},
+   {t:"Annual · 2005–06",rows:[S("English",111,200,195),S("Hindi",126,200,190),S("Mathematics",129,200,198)],meta:[["Total","366 / 600"],["Percent","61%"],["Result","Passed"],["Promoted to","Class I"]]}
+  ],hiNote:true},
+ {id:"c5",cat:"school",yr:"2010–11",sub:"Std V-A",title:"Class V, Section A",org:"Velammal Matric Hr Sec School",big:"1 / 59",bigl:"class rank",
+  terms:(()=>{const subj=["English I","English II","Tamil I","Tamil II","Mathematics","Science","Social Science","Computer Science","Hindi"];
+   const d=[["I Mid-term",[94,93,95,93,93,98,99,100,99],864,"2 / 60","29 / 32","Excellent!"],["Quarterly",[98,98,82,93,100,97,100,98,93],859,"2 / 59","80 / 84","V. good!"],["II Mid-term",[98,96,91,95,90,96,100,93,90],849,"3 / 59","104 / 108","Good!"],["Half-yearly",[92,91,89,88,95,97,97,99,100],848,"1 / 59","134 / 139","V. good"],["III Mid-term",[97,93,98,97,98,100,96,100,100],879,"1 / 59","163 / 171","V. good"]];
+   return d.map(([t,m,tot,rk,att,rem])=>({t,rows:subj.map((n,i)=>S(n,m[i],100)),meta:[["Total",tot+" / 900"],["Percent",(tot/9).toFixed(1)+"%"],["Rank",rk],["Attendance",att],["Remark",rem]]}));})(),
+  note:"Five subjects reached a perfect 100 during the year. Ranked first in the class in the last two exams."},
+ {id:"c8",cat:"school",yr:"2013–14",sub:"Std VIII",title:"Class VIII",org:"Velammal Matric Hr Sec School",big:"499 / 500",bigl:"best exam",
+  stats:[["Exam 1","498 / 500"],["Exam 2","499 / 500"],["Percent","99.8%"]],note:"Marks as reported by Jayanth. The scanned marksheet is not included."},
+ {id:"sslc",cat:"school",yr:"Mar 2016",sub:"Std X",title:"SSLC Board Exam",org:"State Board of School Examinations, Tamil Nadu",big:"487 / 500",bigl:"97.4%",
+  rows:[S("Tamil",93,100),S("English",97,100),S("Mathematics",97,100),S("Science",100,100),S("Social Science",100,100)],note:"Centum in Science (75 theory + 25 practical) and Social Science."},
+ {id:"hsc",cat:"school",yr:"Mar 2018",sub:"Std XII",title:"Higher Secondary (HSC)",org:"State Board, Tamil Nadu · Group 103",big:"1149 / 1200",bigl:"95.75%",
+  rows:[S("French",195,200),S("English",189,200),S("Physics",199,200),S("Chemistry",195,200),S("Biology",175,200),S("Mathematics",196,200)],note:"Physics 199 / 200: 149 of 150 in theory and full marks in practical."},
+ {id:"neetug",cat:"exam",yr:"Jun 2018",sub:"NEET UG",title:"NEET (UG) 2018",org:"CBSE · National Eligibility cum Entrance Test",big:"91.21",bigl:"percentile",
+  rows:[S("Physics",47,180),S("Chemistry",81,180),S("Biology",233,360)],
+  stats:[["Total","361 / 720"],["Percentile","91.21265"],["All India Rank","1,11,157"],["OBC rank","46,582"]],note:"This result secured an MBBS seat at Trichy SRM Medical College."},
+ {id:"mb1",cat:"mbbs",yr:"Aug 2019",sub:"MBBS I",title:"First Professional MBBS",org:"Tamil Nadu Dr. M.G.R. Medical University",big:"341 / 600",bigl:"56.8%",
+  rows:[S("Anatomy",112,200),S("Physiology incl. Bio-physics",116,200),S("Biochemistry",113,200)],note:"All three subjects passed on the first attempt."},
+ {id:"mb2",cat:"mbbs",yr:"Apr 2021",sub:"MBBS II",title:"Second Professional MBBS",org:"Tamil Nadu Dr. M.G.R. Medical University",big:"364 / 550",bigl:"66.2%",
+  rows:[S("Pharmacology",109,150),S("Microbiology",93,150),S("Pathology",100,150),S("Forensic Medicine",62,100)],note:"All four subjects passed on the first attempt."},
+ {id:"mb3",cat:"mbbs",yr:"Apr 2022",sub:"MBBS III-1",title:"Third Professional, Part I",org:"Tamil Nadu Dr. M.G.R. Medical University",big:"244 / 400",bigl:"61.0%",
+  rows:[S("Ophthalmology",66,100),S("Otorhinolaryngology",58,100),S("Community Medicine",120,200)]},
+ {id:"mb4",cat:"mbbs",yr:"2023",sub:"MBBS Final",title:"Final Professional, Part II",org:"Tamil Nadu Dr. M.G.R. Medical University",big:"590 / 900",bigl:"65.6%",
+  rows:[S("General Medicine",229,300),S("Surgery incl. Orthopaedics",164,300),S("Obstetrics & Gynaecology",132,200),S("Paediatrics incl. Neonatology",65,100)],
+  stats:[["MBBS aggregate","1539 / 2450"],["Percent","62.8%"]],note:"Surgery, OBG and Paediatrics passed in March 2023, General Medicine in August 2023."},
+ {id:"inicetj25",cat:"exam",yr:"Nov 2024",sub:"INI-CET",title:"INI-CET, January 2025 session",org:"AIIMS New Delhi · MD, MS, MCh, DM",big:"47.95",bigl:"percentile",
+  stats:[["Percentile","47.952"]],note:"Percentile as reported by Jayanth. The scorecard is not included."},
+ {id:"inicetjul25",cat:"exam",yr:"2025",sub:"INI-CET",title:"INI-CET, July 2025 session",org:"AIIMS New Delhi · MD, MS, MCh, DM",big:"69.70",bigl:"percentile",
+  stats:[["Rank","27,017"],["Correct","105"],["Wrong","69"],["Blank","26"],["Percentile","69.698"]],note:"Category on the scorecard: OBC (NCL)."},
+ {id:"usmle",cat:"exam",yr:"Jul 2025",sub:"USMLE",title:"USMLE Step 1",org:"United States Medical Licensing Examination",big:"Fail",bigl:"pass / fail exam",fail:true,
+  stats:[["Test date","2 July 2025"],["Scoring","Pass / fail only"]],note:"Step 1 reports only pass or fail. The score report covers Pathology (45–55% of items), Physiology (30–40%) and eight other disciplines."},
+ {id:"neetpg25",cat:"exam",yr:"Aug 2025",sub:"NEET PG",title:"NEET PG 2025",org:"National Board of Examinations in Medical Sciences",big:"413 / 800",bigl:"rank 55,064",
+  stats:[["Score","413 / 800"],["Correct","119"],["Incorrect","63"],["Rank","55,064"]]},
+ {id:"cat",cat:"exam",yr:"Nov 2025",sub:"CAT",title:"CAT 2025",org:"Indian Institutes of Management",big:"76.75",bigl:"percentile",
+  rows:[S("Verbal Ability & RC",78.72,100),S("DI & Logical Reasoning",70.76,100),S("Quantitative Ability",66.83,100)],rowUnit:"%ile",
+  stats:[["VARC scaled","18.87"],["DILR scaled","8.81"],["QA scaled","7.00"],["Overall scaled","34.68"]],note:"Bars show sectional percentiles. Test taken on 30 November 2025, as an MBBS graduate."},
+ {id:"neetpg",cat:"exam",yr:"2026",sub:"NEET PG",title:"NEET PG 2026",org:"National Board of Examinations in Medical Sciences",big:"376 / 720",bigl:"rank 63,537",
+  stats:[["Score","376 / 720"],["Correct","108"],["Incorrect","56"],["Rank","63,537"]]},
+ {id:"inicet",cat:"exam",yr:"Nov 2026",sub:"INI-CET",title:"INI-CET, January 2027 session",org:"AIIMS New Delhi · MD, MS, MCh, DM",big:"54.77",bigl:"percentile",
+  stats:[["Rank","28,095"],["Correct","103"],["Wrong","92"],["Blank","4"],["Percentile","54.7748655"]],note:"Result declared 9 November 2026."}
+];
+
+/* chart data: decimal year, value, entry id, label */
+const MARKS=[[2005.95,77.2,"ukg","UKG · 2nd term"],[2006.2,94.58,"ukg","UKG · 3rd term"],
+ [2010.55,96.0,"c5","Class V · I Mid"],[2010.72,95.4,"c5","Class V · Quarterly"],[2010.85,94.3,"c5","Class V · II Mid"],[2011.0,94.2,"c5","Class V · Half-yearly"],[2011.2,97.7,"c5","Class V · III Mid"],
+ [2013.9,99.6,"c8","Class VIII · 498/500"],[2014.2,99.8,"c8","Class VIII · 499/500"],
+ [2016.2,97.4,"sslc","SSLC · 487/500"],[2018.2,95.75,"hsc","HSC · 1149/1200"],
+ [2019.6,56.8,"mb1","MBBS I · 341/600"],[2021.3,66.2,"mb2","MBBS II · 364/550"],[2022.3,61.0,"mb3","MBBS III-1 · 244/400"],[2023.4,65.6,"mb4","MBBS Final · 590/900"]];
+const PCT=[[2018.43,91.21,"neetug","NEET UG 2018"],[2024.85,47.95,"inicetj25","INI-CET Jan 2025"],[2025.45,69.70,"inicetjul25","INI-CET Jul 2025"],[2025.9,76.75,"cat","CAT 2025"],[2026.85,54.77,"inicet","INI-CET 2026"]];
+
+let mode="marks", filter="all";
+const svg=document.getElementById("chart"), tip=document.getElementById("tip"), box=document.getElementById("chartBox");
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+
+function drawChart(){
+  svg.innerHTML="";
+  const W=1000,H=360,L=56,R=24,T=24,B=44, x0=2005,x1=2027.2;
+  const data=mode==="marks"?MARKS:PCT, y0=mode==="marks"?40:40, y1=100;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const css=getComputedStyle(document.documentElement), ink=css.getPropertyValue("--ink").trim(), muted=css.getPropertyValue("--muted").trim(), trace=css.getPropertyValue("--trace").trim(), surf=css.getPropertyValue("--surface").trim(), line=css.getPropertyValue("--grid-strong").trim();
+  // eras
+  [[2005.6,2018.3,"School",css.getPropertyValue("--school").trim()],[2018.6,2023.7,"MBBS",css.getPropertyValue("--mbbs").trim()]].forEach(([a,b,n,c])=>{
+    el("rect",{x:X(a),y:T,width:X(b)-X(a),height:H-T-B,fill:c,"fill-opacity":.09},svg);
+    el("text",{x:X(a)+8,y:T+16,fill:c,"font-family":"IBM Plex Mono, monospace","font-size":12,"letter-spacing":"1"},svg).textContent=n.toUpperCase();
+  });
+  for(let v=y0;v<=y1;v+=10){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:line,"stroke-width":v===y0?1.2:.6},svg);
+    el("text",{x:L-10,y:Y(v)+4,"text-anchor":"end",fill:muted,"font-size":12,"font-family":"IBM Plex Mono, monospace"},svg).textContent=v;}
+  for(let yr=2006;yr<=2026;yr+=2){el("text",{x:X(yr),y:H-B+22,"text-anchor":"middle",fill:muted,"font-size":12,"font-family":"IBM Plex Mono, monospace"},svg).textContent=yr;}
+  el("text",{x:14,y:T+((H-T-B)/2),fill:muted,"font-size":11,"font-family":"IBM Plex Mono, monospace",transform:`rotate(-90 14 ${T+(H-T-B)/2})`,"text-anchor":"middle"},svg).textContent=mode==="marks"?"MARKS %":"PERCENTILE";
+  const d=data.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(" ");
+  const path=el("path",{d,fill:"none",stroke:trace,"stroke-width":2.2,"stroke-linejoin":"round"},svg);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const len=path.getTotalLength();path.style.strokeDasharray=len;path.style.strokeDashoffset=len;path.getBoundingClientRect();path.style.transition="stroke-dashoffset 1.4s ease-out";requestAnimationFrame(()=>path.style.strokeDashoffset=0);}
+  data.forEach(p=>{
+    const g=el("g",{tabindex:0,role:"button","aria-label":`${p[3]}: ${p[1]}`,style:"cursor:pointer"},svg);
+    el("circle",{cx:X(p[0]),cy:Y(p[1]),r:12,fill:"transparent"},g);
+    el("circle",{cx:X(p[0]),cy:Y(p[1]),r:4.5,fill:surf,stroke:trace,"stroke-width":2.2},g);
+    const show=()=>{const r=svg.getBoundingClientRect(),s=r.width/W;tip.textContent=`${p[3]} — ${p[1]}${mode==="marks"?"%":" %ile"}`;tip.style.left=(X(p[0])*s+box.scrollLeft-0)+"px";tip.style.top=(Y(p[1])*s)+"px";tip.classList.add("on")};
+    g.addEventListener("mouseenter",show);g.addEventListener("focus",show);
+    g.addEventListener("mouseleave",()=>tip.classList.remove("on"));g.addEventListener("blur",()=>tip.classList.remove("on"));
+    const go=()=>openEntry(p[2],true);g.addEventListener("click",go);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+  });
+  document.getElementById("chartNote").textContent=mode==="marks"
+   ?"School and university exams as a percentage of maximum marks. MBBS university exams are marked on a much stricter scale than school boards, so the two eras are not directly comparable."
+   :"National entrance exams, as the percentile reported on each scorecard. NEET PG scorecards report a score and rank only, so neither NEET PG attempt is plotted.";
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawChart()}));
+
+function rowsHTML(rows,unit){return `<div class="rows">${rows.map(r=>`<div class="row"><span class="nm">${r.n}</span><div class="bar"><div class="fill" style="width:0" data-w="${(r.s/r.m*100).toFixed(1)}"></div>${r.hi!=null?`<div class="hi" style="left:calc(${(r.hi/r.m*100).toFixed(1)}% - 1px)" title="Highest in class: ${r.hi}"></div>`:""}</div><span class="v">${unit?r.s+" <small>"+unit+"</small>":r.s+" <small>/ "+r.m+"</small>"}</span></div>`).join("")}</div>`}
+function metaHTML(m){return m?`<div class="meta">${m.map(([k,v])=>`<div><span class="label">${k}</span><b>${v}</b></div>`).join("")}</div>`:""}
+function tilesHTML(s){return `<div class="tiles" style="margin-top:14px">${s.map(([k,v])=>`<div class="tile"><span class="label">${k}</span><b>${v}</b></div>`).join("")}</div>`}
+function detailHTML(e,ti=0){
+  let h="";
+  if(e.terms){h+=`<div class="tabs" role="tablist">${e.terms.map((t,i)=>`<button role="tab" aria-selected="${i===ti}" data-ti="${i}">${t.t}</button>`).join("")}</div>`;
+    const t=e.terms[ti];h+=rowsHTML(t.rows)+metaHTML(t.meta)+(t.note?`<p class="note">${t.note}</p>`:"");
+    if(e.hiNote)h+=`<p class="note"><span class="legend-hi"></span> marks the highest score in the class.</p>`;}
+  if(e.rows)h+=rowsHTML(e.rows,e.rowUnit);
+  if(e.stats)h+=tilesHTML(e.stats);
+  if(e.note)h+=`<p class="note">${e.note}</p>`;
+  return h;
+}
+function animateBars(scope){requestAnimationFrame(()=>scope.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"))}
+
+const tl=document.getElementById("timeline");
+function renderTimeline(){
+  tl.innerHTML=E.map(e=>`<li class="entry" id="e-${e.id}" data-cat="${e.cat}" style="--c:${CATS[e.cat].c}" ${filter!=="all"&&filter!==e.cat?"hidden":""}>
+    <div class="when"><b>${e.sub}</b>${e.yr}</div><div class="dot"></div>
+    <div class="card"><button class="entry-head" aria-expanded="false" aria-controls="d-${e.id}">
+      <span class="tag">${CATS[e.cat].name}</span><div class="score"><b class="${e.fail?"fail":""}">${e.big}</b><span>${e.bigl}<span class="chev">›</span></span></div>
+      <h3>${e.title}</h3><span class="org">${e.org}</span></button>
+      <div class="detail" id="d-${e.id}" hidden></div></div></li>`).join("");
+  tl.querySelectorAll(".entry").forEach(li=>{
+    const e=E.find(x=>x.id===li.id.slice(2)), head=li.querySelector(".entry-head"), det=li.querySelector(".detail");
+    head.addEventListener("click",()=>toggle(li,e,!li.classList.contains("open")));
+    det.addEventListener("click",ev=>{const b=ev.target.closest("[data-ti]");if(!b)return;det.innerHTML=detailHTML(e,+b.dataset.ti);animateBars(det)});
+  });
+}
+function toggle(li,e,open){const det=li.querySelector(".detail");li.classList.toggle("open",open);li.querySelector(".entry-head").setAttribute("aria-expanded",open);
+  if(open){det.innerHTML=detailHTML(e,e.terms?e.terms.length-(e.id==="ukg"?2:1):0);det.hidden=false;animateBars(det)}else det.hidden=true;}
+function openEntry(id,scroll){
+  const li=document.getElementById("e-"+id), e=E.find(x=>x.id===id);
+  if(li.hidden){setFilter("all")} const node=document.getElementById("e-"+id);
+  toggle(node,e,true); if(scroll)node.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+const fwrap=document.getElementById("filters");
+function setFilter(f){filter=f;fwrap.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===f));
+  tl.querySelectorAll(".entry").forEach(li=>li.hidden=!(f==="all"||li.dataset.cat===f));
+  try{localStorage.setItem("jsb-filter",f)}catch(_){}}
+fwrap.innerHTML=[["all","All",null,E.length],...Object.entries(CATS).map(([k,v])=>[k,v.name,v.c,E.filter(e=>e.cat===k).length])]
+  .map(([k,n,c,cnt])=>`<button class="chip" data-f="${k}" aria-pressed="${k==="all"}" ${c?`style="color:${c}"`:""}>${c?"<i></i>":""}<span style="color:var(--ink)">${n}</span><span class="n">${cnt}</span></button>`).join("");
+fwrap.addEventListener("click",ev=>{const c=ev.target.closest(".chip");c&&setFilter(c.dataset.f)});
+
+renderTimeline(); drawChart();
+try{const f=localStorage.getItem("jsb-filter");if(f&&f!=="all"&&CATS[f])setFilter(f)}catch(_){}
+openEntry("c5",false);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawChart);
+new MutationObserver(drawChart).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+</script>
+</body>
+</html>
